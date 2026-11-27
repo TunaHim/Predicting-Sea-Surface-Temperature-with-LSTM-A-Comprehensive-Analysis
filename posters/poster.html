@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Poster · Sea surface temperature analysis and LSTM prediction</title>
+<link rel="stylesheet" href="poster.css">
+<style>:root { --a1: #2a78d6; --a1dark: #1c5cab; --a1light: #8fbcf2; --a2: #eb6834; --tint: #eaf2fc; } .o { --c: #eb6834; }</style>
+</head>
+<body>
+<header>
+  <div>
+    <p class="kind">Ocean data analysis · machine learning</p>
+    <h1>Sea Surface Temperature of the North-East Atlantic and European Shelf
+      <span>30 years of satellite-based ocean data: trends, anomalies and an LSTM forecast</span></h1>
+    <p class="byline"><b>Himansu Kesari Pradhan</b> · portfolio project, 2024 · github.com/TunaHim/Predicting-Sea-Surface-Temperature-with-LSTM-A-Comprehensive-Analysis</p>
+  </div>
+  <div class="qr"><img src="figures/qr.svg" alt="QR code to the GitHub repository"><small>Code and executed<br>notebook on GitHub</small></div>
+</header>
+
+<div class="message">Over 1993–2022 the region warmed by about <b>+0.11 °C per decade</b>, fastest in the Mediterranean and the North Sea.
+An LSTM trained on the first 24 years reproduces the next month's SST map with <b>R² = 0.84</b> on the held-out last 5 years.</div>
+
+<main>
+<div class="col">
+  <section>
+    <h2>Question</h2>
+    <p class="question">How has sea surface temperature changed over the north-east Atlantic and the European shelf in 30 years,
+      and can a neural network learn to predict next month's SST map from the previous twelve?</p>
+  </section>
+  <section>
+    <h2>Data</h2>
+    <p>Copernicus Marine (CMEMS) <b>ARMOR3D</b> multi-observation ocean product (CLS): satellite and in-situ observations
+      combined into monthly 3-D fields at 0.25°.</p>
+    <table class="t">
+      <tr><th>Region</th><td>26–62° N, 21° W–13° E (NE Atlantic, European shelf, W Mediterranean)</td></tr>
+      <tr><th>Period</th><td>Jan 1993 – Dec 2022, 360 months</td></tr>
+      <tr><th>Variables</th><td>temperature, salinity, mixed-layer depth, sea-surface height</td></tr>
+      <tr><th>Grid</th><td>144 × 136 points; 12,294 ocean points used</td></tr>
+    </table>
+  </section>
+  <section>
+    <h2>Workflow</h2>
+    <div class="steps" style="--n:4">
+      <div class="step"><b>1 · Explore</b>maps of all four ocean variables, missing values, statistics</div>
+      <div class="step"><b>2 · Decompose</b>trend, seasonal cycle and residual of the domain mean</div>
+      <div class="step"><b>3 · Anomalies</b>z-score &gt; 1.5 flags 24 unusually warm months</div>
+      <div class="step"><b>4 · LSTM</b>12 months in → full SST map out, tested on 2017–2022</div>
+    </div>
+    <img class="fig" src="figures/decomposition.png" alt="Seasonal decomposition of the domain-mean SST" style="width:92%;margin:1.5mm auto">
+    <p class="cap">Step 2, decomposition of the domain-mean SST: a ±3.5 °C seasonal cycle on a slow upward trend; the residual stays within ±0.5 °C.</p>
+  </section>
+</div>
+
+<div class="col">
+  <section>
+    <h2><small>Result 1 · warming</small>Where and how fast did the sea warm?</h2>
+    <img class="fig" src="figures/sst_trend_map.svg" alt="Map of SST trend 1993-2022 in degrees per decade" style="width:86%;margin:1.5mm auto">
+    <p class="cap">Linear trend of annual-mean SST, 1993–2022 (°C per decade), from every ocean grid point.</p>
+    <img class="fig" src="figures/sst_timeseries.svg" alt="Domain-mean SST, monthly and annual, with trend line">
+    <p class="cap">Domain-mean SST (area-weighted). 2022 is the warmest year of the record.</p>
+    <div class="find">Domain-mean warming of <b>+0.11 °C per decade</b>; most of the region warms by 0.05–0.3 °C per decade, with the
+      strongest warming in the western Mediterranean and the southern North Sea.</div>
+    <img class="fig" src="figures/anomalies.png" alt="Domain-mean SST with anomalous months marked" style="width:64%;margin:3mm auto 1mm">
+    <p class="cap">Step 3: the 24 months with z-score above 1.5 (red) are all August–September peaks, and one occurs in every year since 2016. On the raw series the test picks out the warmest summers; removing the seasonal cycle first would find anomalies in every season.</p>
+  </section>
+</div>
+
+<div class="col">
+  <section class="o">
+    <h2><small>Result 2 · LSTM</small>Predicting next month's map</h2>
+    <p class="small">Two stacked LSTM layers (50 units each) and a dense output layer for all 12,294 ocean points. Inputs: the previous
+      12 months, min–max scaled per point. Training on 1993–2016, testing on 2017–2022 (time-ordered split, no shuffling).</p>
+    <div class="grid2" style="display:grid;grid-template-columns:1fr 1fr;gap:3mm">
+      <img class="fig" src="figures/loss.png" alt="Training and validation loss by epoch">
+      <img class="fig" src="figures/actual_vs_predicted.png" alt="Scatter of predicted against actual scaled SST">
+    </div>
+    <p class="cap">Left: training and validation loss converge without diverging. Right: predicted against actual values on the test years.</p>
+    <img class="fig" src="figures/next_month_map.png" alt="LSTM forecast SST map for the month after the test period" style="width:80%;margin:0 auto">
+    <p class="cap">Forecast for the month after the last test sequence.</p>
+    <div class="callouts">
+      <div class="co"><b>0.84</b><strong>R² on test years</strong><span>2017–2022, all points and months</span></div>
+      <div class="co"><b>0.08</b><strong>Mean absolute error</strong><span>in scaled units (0–1 per grid point)</span></div>
+      <div class="co"><b>24</b><strong>warm-anomaly months</strong><span>z-score above 1.5, all late-summer peaks</span></div>
+    </div>
+  </section>
+  <section class="take">
+    <h2>Take-home</h2>
+    <ol>
+      <li>The region has warmed steadily, with clear <b>hotspots</b> in the Mediterranean and North Sea.</li>
+      <li>An LSTM captures the <b>seasonal cycle and spatial pattern</b> well, from SST history alone.</li>
+    </ol>
+  </section>
+  <section style="--c:#7a8396">
+    <h2 style="font-size:16pt">Limitations</h2>
+    <p class="small">Errors are reported on scaled values, not in °C. Much of the skill comes from the strong seasonal cycle; a
+      climatology or persistence baseline was not compared. Single train/test split and a one-step forecast only.</p>
+  </section>
+</div>
+</main>
+
+<footer>
+  <span>Data: E.U. Copernicus Marine Service, ARMOR3D (MULTIOBS_GLO_PHY_TSUV_3D_MYNRT_015_012), CLS · Tools: xarray, statsmodels, TensorFlow/Keras, cartopy</span>
+  <span>Trend map and time series drawn for this poster from the data in the repository</span>
+</footer>
+</body>
+</html>

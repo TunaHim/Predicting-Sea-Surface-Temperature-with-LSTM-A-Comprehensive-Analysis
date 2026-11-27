@@ -1,6 +1,14 @@
 # Predicting-Sea-Surface-Temperature-with-LSTM-A-Comprehensive-Analysis
 (Satellite Data - 30 yrs - EDA - LSTM)
 
+## Poster
+
+The whole project on one page: what was done, the key results and their limitations.
+
+[![Project poster](posters/poster_preview.png)](posters/poster.pdf)
+
+[Open the poster (PDF)](posters/poster.pdf) · [Poster and notebook on the website](https://tunahim.github.io/Predicting-Sea-Surface-Temperature-with-LSTM-A-Comprehensive-Analysis/)
+
 ## Project Overview
 This project involves the analysis and prediction of sea surface temperature (SST) using a Long Short-Term Memory (LSTM) model. The dataset used for this project comes from the CMEMS Data repository and contains monthly measurements of various oceanographic variables such as mixed layer temperature, sea surface salinity, and geopotential height for North West European Shelf region. The primary focus is on predicting the SST and analyzing its trends and anomalies over time.
 
